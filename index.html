@@ -44,12 +44,6 @@ if ('serviceWorker' in navigator) {
       <span class="app-version app-version-readonly" id="appVersionReadOnly"></span>
       <div id="readOnlyBanner" class="read-only-banner">👁 Viewing a shared collection (read-only)</div>
     </div>
-    <div class="mode-tabs" id="modeTabs" role="group" aria-label="Section">
-      <button type="button" class="mode-btn active" data-mode-btn="collection" aria-pressed="true">🗂 Collection</button>
-      <button type="button" class="mode-btn" data-mode-btn="play" aria-pressed="false">🃏 Play</button>
-      <button type="button" class="mode-btn" data-mode-btn="decks" aria-pressed="false">📦 Decks</button>
-      <button type="button" class="mode-btn" data-mode-btn="vendor" aria-pressed="false">🏷 Vendor</button>
-    </div>
     <div class="stats-row" id="statsRow">
       <div class="stat" id="statCardsBox"><div class="n" id="statCards">—</div><div class="l">Total Cards</div></div>
       <div class="stat stat-owned" id="statOwnedBox" onclick="toggleOwnedFilter()" title="Click to show only owned cards">
@@ -72,8 +66,8 @@ if ('serviceWorker' in navigator) {
   <select id="printFilter" aria-label="Print type"><option value="">All Prints</option></select>
   <select id="rarityFilter"><option value="">All Rarities</option></select>
   <select id="sortBy">
-    <option value="date-asc">Set Order</option>
-    <option value="date-desc">Set Order (Reversed)</option>
+    <option value="date-desc">Newest Sets First</option>
+    <option value="date-asc">Oldest Sets First</option>
     <option value="price-desc">Price: High to Low</option>
     <option value="price-asc">Price: Low to High</option>
     <option value="recent-purchase">Recent Purchases</option>
@@ -94,8 +88,8 @@ if ('serviceWorker' in navigator) {
   <select id="printFilterM" aria-label="Print type"><option value="">All Prints</option></select>
   <select id="rarityFilterM"><option value="">All Rarities</option></select>
   <select id="sortByM">
-    <option value="date-asc">Set Order</option>
-    <option value="date-desc">Set Order (Reversed)</option>
+    <option value="date-desc">Newest Sets First</option>
+    <option value="date-asc">Oldest Sets First</option>
     <option value="price-desc">Price: High to Low</option>
     <option value="price-asc">Price: Low to High</option>
     <option value="recent-purchase">Recent Purchases</option>
@@ -130,55 +124,7 @@ if ('serviceWorker' in navigator) {
   </div>
 
   <div id="cardView" style="display:none;"></div>
-
-  <!-- Play tab (play.js): every English card with game text -->
-  <section id="playView" hidden>
-    <div class="play-banner" id="playBanner" hidden></div>
-    <div class="play-filters" id="playFilters">
-      <div class="play-row">
-        <input id="pSearch" type="search" placeholder="Search name, number, type or card text (e.g. blocker, cross guild)…" autocomplete="off">
-        <button type="button" class="vbtn" id="pFiltersToggle">⚙ Filters</button>
-      </div>
-      <div class="play-row play-more-filters">
-        <div class="pcolors">
-          <button type="button" class="pcolor color-red" data-pcolor="Red">Red</button>
-          <button type="button" class="pcolor color-green" data-pcolor="Green">Green</button>
-          <button type="button" class="pcolor color-blue" data-pcolor="Blue">Blue</button>
-          <button type="button" class="pcolor color-purple" data-pcolor="Purple">Purple</button>
-          <button type="button" class="pcolor color-black" data-pcolor="Black">Black</button>
-          <button type="button" class="pcolor color-yellow" data-pcolor="Yellow">Yellow</button>
-        </div>
-        <select id="pCat" aria-label="Card type"><option value="">All types</option><option>Leader</option><option>Character</option><option>Event</option><option>Stage</option></select>
-        <select id="pCost" aria-label="Cost"><option value="">Any cost</option><option value="0">Cost 0</option><option value="1">Cost 1</option><option value="2">Cost 2</option><option value="3">Cost 3</option><option value="4">Cost 4</option><option value="5">Cost 5</option><option value="6">Cost 6</option><option value="7">Cost 7</option><option value="8">Cost 8</option><option value="9">Cost 9</option><option value="10">Cost 10+</option></select>
-        <select id="pCounter" aria-label="Counter"><option value="">Any counter</option><option value="0">No counter</option><option value="1000">+1000</option><option value="2000">+2000</option></select>
-        <select id="pSet" aria-label="Set"><option value="">All sets</option></select>
-        <select id="pSort" aria-label="Sort"><option value="num">Card number</option><option value="newest">Newest sets first</option><option value="cost">Cost</option><option value="power">Power</option><option value="price-asc">Price: low → high</option><option value="price-desc">Price: high → low</option><option value="name">Name</option></select>
-        <button type="button" class="ptoggle" data-ptoggle="legal">Standard legal</button>
-        <button type="button" class="ptoggle" data-ptoggle="trigger">Has Trigger</button>
-        <button type="button" class="ptoggle" data-ptoggle="have">I have it</button>
-        <button type="button" class="ptoggle" data-ptoggle="fits" hidden>Fits my Leader</button>
-        <button type="button" class="reset-btn" data-pact="reset">✕ Reset</button>
-      </div>
-    </div>
-    <div class="play-count" id="playCount"></div>
-    <div class="play-grid" id="playGrid"></div>
-    <button type="button" class="vbtn play-more" id="playMore" hidden>Show more cards</button>
-  </section>
-
-  <!-- Decks tab (play.js) -->
-  <section id="decksView" hidden><div id="decksBody"></div></section>
-
-  <!-- Vendor tab + QR sticker page (vendor.js) -->
-  <section id="vendorView" hidden><div id="vendorBody"></div></section>
-  <section id="buyView"></section>
 </main>
-
-<div class="play-modal" id="playModal" role="dialog" aria-modal="true">
-  <div class="pm">
-    <button type="button" class="modal-close pm-close" aria-label="Close">&times;</button>
-    <div class="pm-body" id="pmBody"></div>
-  </div>
-</div>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
@@ -214,7 +160,6 @@ if ('serviceWorker' in navigator) {
         <a class="modal-buy modal-buy--pricecharting" id="mBuyEbay" href="#" target="_blank" rel="noopener">eBay PSA 10 →</a>
         <a class="modal-buy modal-buy--pricecharting" id="mBuyYuyu" href="#" target="_blank" rel="noopener" style="display:none;">Yuyu-tei (JP) →</a>
       </div>
-      <div class="modal-sell-form" id="mSellForm" style="display:none;"></div>
       <div class="modal-purchase-prompt" id="mPurchasePrompt" style="display:none;">
         <label for="mPurchaseInput">What did you pay?</label>
         <div class="modal-purchase-hint">Pulled it from a pack? Enter at least $1 so it's not mistaken for skipped.</div>
@@ -228,9 +173,8 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<div id="printArea" aria-hidden="true"></div>
 
-<footer>One Piece TCG Rarity Binder · Card text &amp; block icons from Bandai's official card list · <span id="footerSrc">Data from optcgapi.com &amp; TCGplayer</span></footer>
+<footer>One Piece TCG Rarity Binder · <span id="footerSrc">Data from optcgapi.com &amp; TCGplayer</span></footer>
 
 <!-- Firebase SDK -->
 <script type="module" src="firebase.js"></script>
@@ -241,8 +185,5 @@ if ('serviceWorker' in navigator) {
 <script src="verify_links.js"></script>
 <script src="modal.js"></script>
 <script src="app.js"></script>
-<script src="play.js"></script>
-<script src="qrcode.js"></script>
-<script src="vendor.js"></script>
 </body>
 </html>

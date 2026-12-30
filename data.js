@@ -8,7 +8,7 @@
 // in the right place without editing this file. See site_data.py on the
 // collector side for the file format.
 
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '3.0.0';
 
 // ─── GLOBAL STATE ────────────────────────────────────────────────────────────
 let ALL_CARDS = [];
@@ -19,7 +19,7 @@ let showOwnedOnly = false;
 let DATA_META = {};             // { generated, fx, ... } from the loaded file
 const READ_ONLY_SHARE = !!(new URLSearchParams(window.location.search).get('share'));
 // A scanned vendor sticker (?buy=...) shows only that card -- see vendor.js.
-window.BUY_MODE = ['buy', 'b', 'cart', 'checkout'].some(k => new URLSearchParams(window.location.search).has(k));
+window.BUY_MODE = false;   // 2026-12-30: Vendor / QR sticker pages removed (collection only)
 
 // ─── LANGUAGE (EN / JP) ──────────────────────────────────────────────────────
 const LANG_KEY = 'onepiece-binder-lang';

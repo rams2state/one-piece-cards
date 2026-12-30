@@ -52,8 +52,7 @@ if (_firebaseAvailable) {
         if (user) {
           await mergeFirestoreToLocal(user.uid);
           startFirestoreListener(user.uid);
-          startPlaySync(user.uid);
-          startVendorSync(user.uid);
+          // 2026-12-30: Play / Decks / Vendor removed -- their sync is off
           await loadExistingShareId(user.uid);
         } else {
           if (_firestoreUnsub) { _firestoreUnsub(); _firestoreUnsub = null; }

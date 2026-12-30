@@ -81,7 +81,7 @@ function isFiltersActive() {
   const print = document.getElementById('printFilter').value;
   const rarity = document.getElementById('rarityFilter').value;
   const sort = document.getElementById('sortBy').value;
-  return search || color || print || rarity || sort !== 'date-asc' || showOwnedOnly || !!_trendMode;
+  return search || color || print || rarity || sort !== 'date-desc' || showOwnedOnly || !!_trendMode;
 }
 
 function updateResetBtn() {
@@ -107,10 +107,10 @@ function resetFilters() {
   document.getElementById('eraFilter').value = '';
   document.getElementById('printFilter').value = '';
   document.getElementById('rarityFilter').value = '';
-  document.getElementById('sortBy').value = 'date-asc';
+  document.getElementById('sortBy').value = 'date-desc';   // 2026-12-30: newest first by default
   ['eraFilterM', 'printFilterM', 'rarityFilterM', 'sortByM'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.value = id === 'sortByM' ? 'date-asc' : '';
+    if (el) el.value = id === 'sortByM' ? 'date-desc' : '';
   });
   if (showOwnedOnly && !READ_ONLY_SHARE) toggleOwnedFilter();
   if (_trendMode) {
@@ -162,7 +162,7 @@ function getFiltered() {
         || cardNumSort(a, b);
     }
     if (sort === 'date-desc') {
-      return setSortIndex(groupSet(b)) - setSortIndex(groupSet(a))
+      return setRankDesc(groupSet(a)) - setRankDesc(groupSet(b))
         || setGroupKey(b).localeCompare(setGroupKey(a))
         || (isPromoCard(a) - isPromoCard(b))
         || cardNumSort(b, a);
@@ -521,6 +521,12 @@ function refreshOwnedMarks() {
 // ─── SET GROUPING ────────────────────────────────────────────────────────────
 // ADDED 2026-11-24 (Jordan): promos live at the end of the set they belong
 // to (site_data.promo_homes) instead of one Promotion Cards tile.
+// Newest-first rank that still keeps Promotion Cards and DON!! at the end.
+function setRankDesc(sid) {
+  if (sid === 'OP-PR') return 1e6;
+  if (sid === 'DON') return 1e6 + 1;
+  return -setSortIndex(sid);
+}
 function isPromoCard(c) { return c.setId === 'OP-PR' ? 1 : 0; }
 function groupSet(c) { return c.setId === 'OP-PR' && c.home ? c.home : c.setId; }
 const _setNameById = {};
@@ -539,7 +545,7 @@ function buildSetGroups(cards) {
   }
   // FIXED 2026-11-08: "Set Order (Reversed)" now flips the set tiles too (newest first)
   const rev = (document.getElementById('sortBy') || {}).value === 'date-desc';
-  setOrder.sort((a, b) => rev ? setSortIndex(b) - setSortIndex(a) : setSortIndex(a) - setSortIndex(b));
+  setOrder.sort((a, b) => rev ? setRankDesc(a) - setRankDesc(b) : setSortIndex(a) - setSortIndex(b));
   return { bySet, setOrder };
 }
 
